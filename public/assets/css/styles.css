@@ -1,0 +1,218 @@
+
+.cabeca {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background-color: #080808;
+    color: rgb(245, 242, 242);
+}
+.cabeca h1 {
+    font-size: 24px;
+}
+.menu ul{
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+.menu a{
+    color: white;
+    text-decoration: none;
+}
+.menu a:hover{
+    color: #555454;
+
+}
+.Conteudo-principal{
+padding: 40px;
+}
+.banner img{
+    width: 100%;
+    height: 3250px;
+    object-fit: cover;
+    display: block;
+
+}
+.galeria{
+    display: flex;
+    gap: 200px;
+    margin-top: 30px;
+
+}
+.foto{
+    flex: 1;
+    border: 1px solid #ddd;
+
+}
+.foto img{
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+}
+.newsletter{
+    background-color: #070707;
+    padding: 40px;
+    text-align: center;
+    margin-top: 30px;
+
+}
+.newsletter h2 {
+    margin-bottom: 20px;
+}
+.form-newaletter{
+    display:flex
+    justify center;
+    gap: 15px;
+}
+.form-newsletter input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 250px;
+}
+
+.form-newsletter button {
+    padding: 10px 20px;
+    background-color: #1e1e1e;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.form-newsletter button:hover {
+    background-color: #fdf9f9;
+}
+.rodape {
+    background-color: #f1e9e9;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+
+/* carrossel*/
+.carrossel-img {
+    height: 500px;
+    object-fit: cover;
+
+}
+
+.carrossel-legenda {
+    background-color: rgba(0, 0, 0, 0.0);
+    border-radius: 20px;
+    padding: 1px 12px;
+    text-align: center;
+    color: #f8f5f5;
+    text-shadow: #070707;
+}
+
+@media (max-width: 400px) {
+    .carrossel-img {
+        height: 30px;
+    }
+}
+
+.link-titulo {
+    color: #070707;
+    text-decoration: none;
+}
+
+.link-titulo:hover {
+    text-decoration: underline;
+}
+
+/*painel*/
+.painel-detalhe {
+    background-color: #f4f4f4;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 0;
+}
+
+.card-img-top {
+    max-height: 550px;
+    object-fit: cover;
+}
+
+@media (max-width: 600px) {
+    .cabeca {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .menu ul {
+        gap: 15px;
+        padding-left: 0;
+    }
+}
+
+
+/*redes*/
+.icone-autor {
+    font-size: 3rem;
+    color: #070707;
+}
+
+.redes-sociais {
+    display: flex;
+    gap: 15px;
+}
+
+.redes-sociais a {
+    font-size: 1.8rem;
+    color: #070707;
+    transition: color 0.2s;
+}
+
+.redes-sociais a:hover {
+    color: #53545542;
+}
+
+.galeria-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.galeria-faixa {
+    display: flex;
+    gap: 16px;
+    flex: 1;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 10px;
+}
+
+.foto-item {
+    flex: 0 0 calc((100% - 16px) / 2);
+    scroll-snap-align: start;
+}
+
+
+/*galeria seta*/
+.galeria-seta {
+    width: 56px;
+    height: 59px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #f3f1f115;
+    color: #050303;
+    font-size: 3.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.galeria-seta:hover {
+    background-color: #f5f1f1;
+}
+
+@media (max-width: 600px) {
+    .foto-item {
+        flex: 0 0 85%;
+    }
+}
