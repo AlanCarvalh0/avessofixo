@@ -4,7 +4,7 @@ Site de portfólio fotográfico dinâmico, feito com HTML, CSS, JavaScript e Boo
 
 ## Dados do aluno
 - **Nome:** Alan Carvalho
-- **Código de pessoa:** 1499309
+- **Código de pessoa:** 1599309
 - **Curso:** Sistemas da Informação
 - **Projeto:** Coleções e Itens (entidade principal: coleção; entidade secundária: foto)
 
