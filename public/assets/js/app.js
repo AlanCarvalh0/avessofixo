@@ -1,6 +1,6 @@
-//DADos (JSON)
+
 //Arranha-céu
-const dados = {
+let dados = {
     colecoes: [
         {
             id: 1,
@@ -44,7 +44,6 @@ const dados = {
             nome: "Campos Do Jordão",
             descricao: "Entre o ar gelado e a calmaria da serra, a natureza desenha suas cores.",
             conteudo: "",
-            nome: "Campos Do Jordão",
             local: ", São Paulo",
             data: "2026-04-02",
             camera: "Celular Samsung S25",
@@ -127,6 +126,7 @@ const dados = {
     ]
 };
 
+
 //CARROSSEL
 function montarCarrossel() {
     const itens = document.getElementById("carrossel-itens");
@@ -135,6 +135,9 @@ function montarCarrossel() {
     if (!itens || !indicadores) {
         return; // só roda no index.html
     }
+
+    itens.innerHTML = "";
+    indicadores.innerHTML = "";
 
     const destaques = dados.colecoes.filter(function (colecao) {
         return colecao.destaque === true;
@@ -161,9 +164,26 @@ function montarCarrossel() {
     });
 }
 
-montarCarrossel();
 
-//CARDs (todas as coleções
+
+let termoBusca = "";
+let favoritosUsuario = [];
+
+async function carregarFavoritos() {
+    const usuario = usuarioLogado();
+
+    if (!usuario) {
+        favoritosUsuario = [];
+        return;
+    }
+
+    const resposta = await fetch("/favoritos?usuarioId=" + encodeURIComponent(usuario.id));
+    if (!resposta.ok) {
+        throw new Error("Não foi possível carregar os favoritos.");
+    }
+    favoritosUsuario = await resposta.json();
+}
+
 function montarCards() {
     const lista = document.getElementById("lista-colecoes");
 
@@ -173,16 +193,38 @@ function montarCards() {
 
     lista.innerHTML = "";
 
-    dados.colecoes.forEach(function (colecao) {
+    const termo = termoBusca.trim().toLowerCase();
+
+    const filtradas = dados.colecoes.filter(function (colecao) {
+        const nome = String(colecao.nome || "").toLowerCase();
+        const descricao = String(colecao.descricao || "").toLowerCase();
+        return nome.includes(termo) || descricao.includes(termo);
+    });
+
+    if (filtradas.length === 0) {
+        lista.innerHTML = "<p>Nenhuma coleção encontrada.</p>";
+        return;
+    }
+
+    filtradas.forEach(function (colecao) {
+        const favoritada = favoritosUsuario.some(function (f) {
+            return f.colecaoId === colecao.id;
+        });
+        const iconeCoracao = favoritada ? "bi-heart-fill" : "bi-heart";
+
         lista.innerHTML += `
             <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <a href="detalhe.html?id=${colecao.id}">
+                <div class="card h-100 position-relative">
+                    <button type="button" class="btn btn-light position-absolute top-0 end-0 m-2 btn-favorito"
+                        data-id="${colecao.id}" title="Favoritar">
+                        <i class="bi ${iconeCoracao} text-danger"></i>
+                    </button>
+                    <a href="detalhes.html?id=${colecao.id}">
                         <img src="${colecao.imagem_principal}" class="card-img-top" alt="${colecao.nome}">
                     </a>
                     <div class="card-body">
                         <h5 class="card-title">
-                            <a href="detalhe.html?id=${colecao.id}" class="link-titulo">${colecao.nome}</a>
+                            <a href="detalhes.html?id=${colecao.id}" class="link-titulo">${colecao.nome}</a>
                         </h5>
                         <p class="card-text">${colecao.descricao}</p>
                     </div>
@@ -192,7 +234,42 @@ function montarCards() {
     });
 }
 
-montarCards();
+async function alternarFavorito(colecaoId) {
+    const usuario = usuarioLogado();
+
+    if (!usuario) {
+        alert("Faça login para favoritar.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    const existente = favoritosUsuario.find(function (f) {
+        return f.colecaoId === colecaoId;
+    });
+
+    if (existente) {
+        const resposta = await fetch("/favoritos/" + existente.id, { method: "DELETE" });
+        if (!resposta.ok) {
+            throw new Error("Não foi possível remover o favorito.");
+        }
+    } else {
+        const resposta = await fetch("/favoritos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ usuarioId: usuario.id, colecaoId: colecaoId })
+        });
+        if (!resposta.ok) {
+            throw new Error("Não foi possível adicionar o favorito.");
+        }
+    }
+
+    await carregarFavoritos();
+    montarCards();
+    montarGrafico();
+    montarDetalhe();
+}
+
+
 
 // PÁGINA DE DETALHE
 function montarDetalhe() {
@@ -200,7 +277,7 @@ function montarDetalhe() {
     const fotos = document.getElementById("fotos-colecao");
 
     if (!info || !fotos) {
-        return; // só roda no detalhe.html
+        return; // só roda no detalhes.html
     }
 
     const parametros = new URLSearchParams(window.location.search);
@@ -217,7 +294,14 @@ function montarDetalhe() {
 
     document.title = colecao.nome + " - AvessoFixo";
 
-    const dataBR = colecao.data.split("-").reverse().join("/");
+    const dataBR = colecao.data
+        ? String(colecao.data).split("-").reverse().join("/")
+        : "Não informada";
+
+    const favoritada = favoritosUsuario.some(function (f) {
+        return f.colecaoId === colecao.id;
+    });
+    const iconeCoracao = favoritada ? "bi-heart-fill" : "bi-heart";
 
     info.innerHTML = `
         <div class="row g-4 align-items-center painel-detalhe">
@@ -225,7 +309,13 @@ function montarDetalhe() {
                 <img src="${colecao.imagem_principal}" class="img-fluid rounded" alt="${colecao.nome}">
             </div>
             <div class="col-12 col-md-7">
-                <h3>${colecao.nome}</h3>
+                                <div class="d-flex justify-content-between align-items-start">
+                    <h3>${colecao.nome}</h3>
+                    <button type="button" class="btn btn-light border btn-favorito-detalhe"
+                        data-id="${colecao.id}" title="Favoritar">
+                        <i class="bi ${iconeCoracao} text-danger"></i>
+                    </button>
+                </div>
                 <p class="lead">${colecao.descricao}</p>
                 <p>${colecao.conteudo}</p>
                 <ul class="list-unstyled mb-0">
@@ -255,7 +345,7 @@ function montarDetalhe() {
 }
 
 //
-montarDetalhe();
+
 
 // Setas para mudar de foto
 const botaoAnterior = document.getElementById("foto-anterior");
@@ -271,3 +361,104 @@ if (botaoAnterior && botaoProximo && faixaFotos) {
         faixaFotos.scrollBy({ left: faixaFotos.clientWidth, behavior: "smooth" });
     });
 }
+
+
+let graficoFavoritos = null;
+
+async function montarGrafico() {
+    const canvas = document.getElementById("grafico-favoritos");
+
+    if (!canvas) {
+        return; // só roda no index.html
+    }
+
+    if (typeof Chart === "undefined") {
+        return;
+    }
+
+    const resposta = await fetch("/favoritos");
+    if (!resposta.ok) {
+        return;
+    }
+    const favoritos = await resposta.json();
+
+    const nomes = dados.colecoes.map(function (c) {
+        return c.nome;
+    });
+
+    const totais = dados.colecoes.map(function (c) {
+        return favoritos.filter(function (f) {
+            return f.colecaoId === c.id;
+        }).length;
+    });
+
+    if (graficoFavoritos) {
+        graficoFavoritos.destroy(); // apaga o gráfico antigo antes de redesenhar
+    }
+
+    graficoFavoritos = new Chart(canvas, {
+        type: "bar",
+        data: {
+            labels: nomes,
+            datasets: [{
+                label: "Favoritos",
+                data: totais,
+                backgroundColor: "#212529"
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+}
+async function iniciar() {
+    try {
+        const resposta = await fetch("/colecoes");
+        if (!resposta.ok) {
+            throw new Error("Resposta inválida do servidor.");
+        }
+        dados.colecoes = await resposta.json();
+        await carregarFavoritos();
+    } catch (erro) {
+        console.error("Erro ao buscar dados no servidor:", erro);
+        favoritosUsuario = [];
+    }
+
+    montarCarrossel();
+    montarCards();
+    montarDetalhe();
+    montarGrafico();
+
+    const campoBusca = document.getElementById("campo-busca");
+    if (campoBusca) {
+        campoBusca.addEventListener("input", function () {
+            termoBusca = campoBusca.value;
+            montarCards();
+        });
+    }
+
+    const lista = document.getElementById("lista-colecoes");
+    if (lista) {
+        lista.addEventListener("click", function (evento) {
+            const botao = evento.target.closest(".btn-favorito");
+            if (botao) {
+                alternarFavorito(Number(botao.dataset.id));
+            }
+        });
+    }
+
+    const infoGeral = document.getElementById("info-geral");
+    if (infoGeral) {
+        infoGeral.addEventListener("click", function (evento) {
+            const botao = evento.target.closest(".btn-favorito-detalhe");
+            if (botao) {
+                alternarFavorito(Number(botao.dataset.id));
+            }
+        });
+    }
+}
+
+
+iniciar();

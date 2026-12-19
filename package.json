@@ -1,0 +1,24 @@
+{
+  "name": "avessofixo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "json-server --watch db/db.json --static ./public --port 3000"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlanCarvalh0/avessofixo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AlanCarvalh0/avessofixo/issues"
+  },
+  "homepage": "https://github.com/AlanCarvalh0/avessofixo#readme",
+  "dependencies": {
+    "json-server": "^0.17.4"
+  }
+}
